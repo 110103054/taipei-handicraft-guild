@@ -157,7 +157,20 @@ async function adminLink() {
   const w = $('.fx .w'); if (!w || $('.al', w)) return; const a = document.createElement('a'); a.className = 'al'; a.href = 'admin.html'; a.textContent = en() ? 'Guild inbox' : '公會收件頁'; w.insertBefore(a, w.lastElementChild);
 }
 
-function start() { cancelAnimationFrame(frame); clearTimeout(wait); stop.forEach((f) => f()); stop = []; members(boat()); news(); events(); forms(); requests(); admin(); adminLink(); }
+// 手機版：標題區和照片滑到時，從中間向兩側柔和展開。
+let eye;
+const unveil = () => {
+  if (eye) eye.disconnect();
+  if (calm.matches || !matchMedia('(max-width: 640px)').matches || !('IntersectionObserver' in window)) return;
+  eye = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return;
+    const el = e.target; eye.unobserve(el);
+    const go = () => { el.classList.add('un'); setTimeout(() => el.classList.remove('vl', 'un'), 1500); };
+    if (el.tagName === 'IMG' && !el.complete) { el.addEventListener('load', go, { once: true }); el.addEventListener('error', go, { once: true }); } else go();
+  }), { threshold: 0.2 });
+  $$('main .pt .mh, main .say, main img').forEach((el) => { el.classList.add('vl'); eye.observe(el); });
+};
+function start() { unveil(); cancelAnimationFrame(frame); clearTimeout(wait); stop.forEach((f) => f()); stop = []; members(boat()); news(); events(); forms(); requests(); admin(); adminLink(); }
 start();
 
 // 試用網址只有一個頁面，換頁由這裡處理；正式網站用一般連結
