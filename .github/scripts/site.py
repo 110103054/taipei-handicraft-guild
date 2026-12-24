@@ -154,7 +154,7 @@ def verify():
             if code: bad(f'Different on the live site ({code}): {f}')
     changed = bool(problems)
     if ftp(f'url = {q(base + ".htaccess")}\n')[1] != open(HTACCESS, 'rb').read(): bad('.htaccess is different'); changed = True
-    want = set(fs) | {'.htaccess', '.ftpquota', 'error_log'} | {os.path.dirname(f) for f in fs}
+    want = set(fs) | {'README.md', '.htaccess', '.ftpquota', 'error_log'} | {os.path.dirname(f) for f in fs}
     todo = ['']
     while todo:
         for kind, p in listing(todo.pop()):
