@@ -157,6 +157,15 @@ async function adminLink() {
   const w = $('.fx .w'); if (!w || $('.al', w)) return; const a = document.createElement('a'); a.className = 'al'; a.href = 'admin.html'; a.textContent = en() ? 'Guild inbox' : '公會收件頁'; w.insertBefore(a, w.lastElementChild);
 }
 
+// 手機版：類別列右側還有內容時，顯示漸層和箭頭，點一下往右滑。
+const bar = () => $$('.tb').forEach((t) => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'mr'; b.tabIndex = -1; b.setAttribute('aria-hidden', 'true');
+  b.innerHTML = '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+  const see = () => b.classList.toggle('in', t.scrollWidth - t.clientWidth - t.scrollLeft > 30);
+  b.addEventListener('click', () => t.scrollBy({ left: t.clientWidth * 0.6, behavior: calm.matches ? 'instant' : 'smooth' }));
+  t.addEventListener('scroll', see, { passive: true }); new ResizeObserver(see).observe(t); t.append(b); see();
+});
 // 手機版：標題區和照片滑到時，從中間向兩側柔和展開。
 let eye;
 const unveil = () => {
@@ -170,7 +179,7 @@ const unveil = () => {
   }), { threshold: 0.2 });
   $$('main .pt .mh, main .say, main img').forEach((el) => { el.classList.add('vl'); eye.observe(el); });
 };
-function start() { unveil(); cancelAnimationFrame(frame); clearTimeout(wait); stop.forEach((f) => f()); stop = []; members(boat()); news(); events(); forms(); requests(); admin(); adminLink(); }
+function start() { unveil(); cancelAnimationFrame(frame); clearTimeout(wait); stop.forEach((f) => f()); stop = []; members(boat()); news(); events(); forms(); requests(); admin(); adminLink(); bar(); }
 start();
 
 // 試用網址只有一個頁面，換頁由這裡處理；正式網站用一般連結

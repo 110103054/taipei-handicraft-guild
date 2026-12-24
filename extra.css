@@ -45,3 +45,23 @@ main .ey>h2{font-size:44px}main .ns b{font-size:60px}
 .vl{-webkit-mask:linear-gradient(90deg,transparent,#000 38%,#000 62%,transparent) center/0 100% no-repeat;mask:linear-gradient(90deg,transparent,#000 38%,#000 62%,transparent) center/0 100% no-repeat}
 .vl.un{-webkit-mask-size:440% 100%;mask-size:440% 100%;transition:-webkit-mask-size 1.3s cubic-bezier(.3,.1,.3,1),mask-size 1.3s cubic-bezier(.3,.1,.3,1)}
 @media print{.vl{-webkit-mask:none;mask:none}}
+/* 類別列往右滑的提示 */
+.tb .mr{display:none}
+@media (max-width:640px){
+.tb .mr{display:flex;visibility:hidden;opacity:0;pointer-events:none;grid-row:1;grid-column:11;position:sticky;right:-24px;width:84px;margin-left:-84px;justify-content:flex-end;align-items:center;padding:0 14px 0 0;border:0;color:#B02E26;background:linear-gradient(90deg,rgba(255,255,255,0),#fff 52%);transition:opacity .2s}
+.tb .mr.in{visibility:visible;opacity:1;pointer-events:auto}.tb .mr svg{width:26px;height:26px}
+/* 內文排滿整行 */
+.r p,.r .ld{text-wrap:wrap}
+/* 左圖右文卡片：照片填滿整張卡片，文字上下置中 */
+.rc .ev{gap:14px}
+.rc .ev article,.bnd .ev article{position:relative;display:flex;flex-direction:column;justify-content:center;min-height:132px;padding:16px 16px 18px calc(35% + 16px)}
+.rc .ev article img{position:absolute;left:0;top:0;width:35%;height:100%;aspect-ratio:auto}
+.bnd .ev article>:not(img),.bnd .ev article>.mt{margin:0 !important}
+.bnd .ev article>h3{margin:3px 0 5px !important;font-size:19px;line-height:1.4;text-wrap:balance}
+.bnd .ev article>p:last-child{line-height:1.6}
+}
+.kp{display:inline-block}
+@media (max-width:640px){
+.ev h3,.en .nw h3{text-wrap:balance}.en .rc .dh h2.d{font-size:26px}
+#members .dh{gap:10px;padding-bottom:0}#members .dh .in{border-bottom:0}#members .tb{margin-top:16px}
+}
