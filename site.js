@@ -70,6 +70,14 @@ function events() {
   }));
 }
 
+// 消息：過了截止日就標示，並排到最後
+function news() {
+  const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Taipei' });
+  $$('[data-news]').forEach((box) => $$('article[data-end]', box).filter((a) => a.dataset.end < today).forEach((a) => {
+    const s = document.createElement('span'); s.className = 'tag'; s.textContent = en() ? 'Closed' : '已截止'; $('h3', a).prepend(s); a.classList.add('off'); box.append(a);
+  }));
+}
+
 // 收件：試用網址存在頁面資料庫，正式網站送到 data-endpoint
 let ns; const use = (n) => (ns ??= {})[n] ??= (window.claude ? Promise.race([claude.use(n), new Promise((r) => setTimeout(r, 12000, null))]) : Promise.resolve(null)).catch(() => null);
 let queue = Promise.resolve();
@@ -147,7 +155,7 @@ async function adminLink() {
   const w = $('.fx .w'); if (!w || $('.al', w)) return; const a = document.createElement('a'); a.className = 'al'; a.href = 'admin.html'; a.textContent = en() ? 'Guild inbox' : '公會收件頁'; w.insertBefore(a, w.lastElementChild);
 }
 
-function start() { cancelAnimationFrame(frame); clearTimeout(wait); stop.forEach((f) => f()); stop = []; members(boat()); events(); forms(); requests(); admin(); adminLink(); }
+function start() { cancelAnimationFrame(frame); clearTimeout(wait); stop.forEach((f) => f()); stop = []; members(boat()); news(); events(); forms(); requests(); admin(); adminLink(); }
 start();
 
 // 試用網址只有一個頁面，換頁由這裡處理；正式網站用一般連結
