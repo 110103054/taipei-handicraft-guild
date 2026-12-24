@@ -80,3 +80,6 @@ main #members{padding-bottom:10px}.hn{padding-top:26px}
 .nw article .mt .k-g{background:#DDEBE1}.nw article .mt .k-t{background:#F6E6C6}.nw article .mt .k-x{background:#DCE6F3}
 .due{color:#B02E26;font-weight:500}.nw .off .due{color:inherit;font-weight:400}
 @media (max-width:640px){.nw article .mt .kd{font-size:14px;line-height:25px;margin:0;vertical-align:1px}}
+
+.pt.no{background:#B02E26}.pt.no .two{min-height:92px;grid-template-columns:minmax(0,1fr)}@media (max-width:640px){.pt.no .two{min-height:0}}
+h2.d+a,h3.d+a{margin-top:16px !important}
