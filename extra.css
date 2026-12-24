@@ -30,3 +30,5 @@ html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 .rt{margin-bottom:84px}
 @media (max-width:640px){.ns{grid-template-columns:minmax(0,1fr);gap:24px;margin-top:44px}.ns b{font-size:64px}.ch{display:block;padding:24px 0 36px}.ch h2{position:static;margin-bottom:20px}.nw{padding-bottom:44px}.nw article{display:block;padding:20px 0}.nw article .mt{margin:0 0 6px}.nw article .mt span{display:inline;margin-right:10px}.nw h3{font-size:21px}.hn{padding-top:44px}.nh{display:block}.nh .btn{margin-top:16px}.rt{margin-bottom:44px}.bd{grid-template-columns:6.5em 1fr}}
 .nd{margin:0;padding-left:1.3em}.jn .ls:empty{display:none}.jn .ls{margin-top:44px}.jn .ls li{padding-left:0}
+main .say.say{padding:40px 0 !important}main .say.say p,.en main .say.say p{font-size:22px;line-height:1.7}
+@media (max-width:640px){main .say.say{padding:24px 0 !important}main .say.say p,.en main .say.say p{font-size:17px;line-height:1.7}}
