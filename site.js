@@ -114,16 +114,18 @@ function forms() {
   });
 }
 
-// 商機：公會公開的需求排在範例前面
+// 商機：公會公開的需求
 async function requests() {
   $$('.ls a').forEach((a) => a.addEventListener('click', () => { const b = a.closest('li').querySelector('b'); if (b) store.set('about', b.textContent); }));
   const ul = $('[data-requests]'); if (!ul || !PREVIEW) return;
   const db = await use('db'); if (!db || !ul.isConnected) return;
-  const base = $$('li', ul);
   stop.push(db.collection('requests').orderBy('at', 'desc').onSnapshot((s) => {
-    $$('[data-live]', ul).forEach((x) => x.remove());
-    ul.prepend(...s.docs.map((x) => { const v = x.data(), li = base[0].cloneNode(true); li.dataset.live = ''; li.hidden = false; $('.tag', li)?.remove(); $('b', li).textContent = String(v.title || ''); $('.mt', li).textContent = [v.detail, v.company].filter(Boolean).join(en() ? ', ' : '，'); $('a', li)?.addEventListener('click', () => store.set('about', String(v.title || ''))); return li; }));
-    base.forEach((li) => { li.hidden = s.docs.length > 0; });
+    ul.replaceChildren(...s.docs.map((x) => {
+      const v = x.data(), li = document.createElement('li'), b = document.createElement('b'), m = document.createElement('span'), a = document.createElement('a'), title = String(v.title || '');
+      b.textContent = title; m.className = 'mt'; m.textContent = [v.detail, v.company].filter(Boolean).join(en() ? ', ' : '，');
+      a.href = (en() ? 'en-' : '') + 'contact.html#work'; a.textContent = en() ? 'I am interested' : '我有興趣'; a.addEventListener('click', () => store.set('about', title));
+      li.append(b, m, document.createElement('br'), a); return li;
+    }));
   }, () => {}));
 }
 
