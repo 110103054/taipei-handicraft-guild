@@ -64,3 +64,5 @@ main .ey>h2{font-size:44px}main .ns b{font-size:60px}
 .ev h3,.en .nw h3{text-wrap:balance}.en .rc .dh h2.d{font-size:26px}
 #members .dh{gap:10px;padding-bottom:0}#members .dh .in{border-bottom:0}#members .tb{margin-top:16px}
 }
+/* 中英名稱分兩行 */
+.n2{display:block}.en .n2.z{font-size:.8em;line-height:1.45;letter-spacing:.04em}
