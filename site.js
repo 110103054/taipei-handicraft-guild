@@ -166,18 +166,36 @@ const bar = () => $$('.tb').forEach((t) => {
   b.addEventListener('click', () => t.scrollBy({ left: t.clientWidth * 0.6, behavior: calm.matches ? 'instant' : 'smooth' }));
   t.addEventListener('scroll', see, { passive: true }); new ResizeObserver(see).observe(t); t.append(b); see();
 });
-// 手機版：標題區和照片滑到時，從中間向兩側柔和展開。
+// 手機版：標題區、卡片和照片滑到時，從中間向兩側漸層打開。逐格設定遮罩，不靠 CSS 轉場，iPhone Safari 也適用。
 let eye;
 const unveil = () => {
   if (eye) eye.disconnect();
-  if (calm.matches || !matchMedia('(max-width: 640px)').matches || !('IntersectionObserver' in window)) return;
+  if (!matchMedia('(max-width: 640px)').matches || !('IntersectionObserver' in window)) return;
+  const LONG = 1700, soft = 34;
+  const mask = (el, v) => { el.style.webkitMaskImage = v; el.style.maskImage = v; };
+  const run = (el) => {
+    let t0 = 0;
+    const step = (now) => {
+      if (!t0) t0 = now;
+      const t = Math.min(1, (now - t0) / LONG), k = t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2;
+      if (calm.matches) el.style.opacity = k;
+      else {
+        const half = k * (50 + soft), x = (n) => n.toFixed(1) + '%', ink = `rgba(0,0,0,${Math.min(1, half / soft).toFixed(2)})`;
+        mask(el, `linear-gradient(90deg,transparent ${x(50 - half)},${ink} ${x(Math.min(50, 50 - half + soft))},${ink} ${x(Math.max(50, 50 + half - soft))},transparent ${x(50 + half)})`);
+        el.style.opacity = 1;
+      }
+      if (t < 1) requestAnimationFrame(step); else { mask(el, ''); el.style.opacity = ''; el.classList.remove('vl'); }
+    };
+    requestAnimationFrame(step);
+  };
   eye = new IntersectionObserver((es) => es.forEach((e) => {
     if (!e.isIntersecting) return;
-    const el = e.target; eye.unobserve(el);
-    const go = () => { el.classList.add('un'); setTimeout(() => el.classList.remove('vl', 'un'), 1500); };
-    if (el.tagName === 'IMG' && !el.complete) { el.addEventListener('load', go, { once: true }); el.addEventListener('error', go, { once: true }); } else go();
-  }), { threshold: 0.2 });
-  $$('main .pt .mh, main .say, main img').forEach((el) => { el.classList.add('vl'); eye.observe(el); });
+    const el = e.target, img = el.tagName === 'IMG' ? el : $('img', el); eye.unobserve(el);
+    let on = 0; const go = () => { if (!on) { on = 1; run(el); } };
+    if (img && !img.complete) { img.addEventListener('load', go); img.addEventListener('error', go); setTimeout(go, 1500); } else go();
+  }), { rootMargin: '0px 0px -12% 0px', threshold: 0.05 });
+  const box = 'main .pt, main .say, main .ev article, main .gd article, main .mk, main .ft, main .gt';
+  [...$$(box), ...$$('main img').filter((i) => !i.closest(box))].forEach((el) => { el.classList.add('vl'); eye.observe(el); });
 };
 function start() { unveil(); cancelAnimationFrame(frame); clearTimeout(wait); stop.forEach((f) => f()); stop = []; members(boat()); news(); events(); forms(); requests(); admin(); adminLink(); bar(); }
 start();
