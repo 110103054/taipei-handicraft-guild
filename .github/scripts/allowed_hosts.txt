@@ -1,5 +1,3 @@
-http://www.kuan-yu.com
-http://www.tenonart.com.tw
 cloudcdn.taiwantradeshows.com.tw
 codingbar.ai
 culture.gov.taipei
@@ -7,9 +5,9 @@ faenza.com.tw
 fonts.googleapis.com
 instagram.com
 keebrother.com.tw
-legalbroker.tw
 lin.ee
 line.me
+page.line.me
 maestrowu.com.tw
 web.pcc.gov.tw
 www.chcsec.gov.tw
@@ -32,6 +30,5 @@ www.taiwanjewelleryfair.com
 www.tide.com.tw
 www.trade.gov.tw
 www.ugid.shop
-www.visionthroughlens.asia
 www.yachtliving.com.tw
 www.youtube.com
