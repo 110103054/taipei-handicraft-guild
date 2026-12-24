@@ -66,3 +66,17 @@ main .ey>h2{font-size:44px}main .ns b{font-size:60px}
 }
 /* 中英名稱分兩行 */
 .n2{display:block}.en .n2.z{font-size:.8em;line-height:1.45;letter-spacing:.04em}
+/* 按詞斷行，由 wrap.py 處理 */
+.jz{word-break:keep-all;overflow-wrap:break-word}
+@media (max-width:640px){
+main p{line-height:1.7}main .say.say p{font-size:16px;letter-spacing:0;width:calc(100% - 40px)}
+.nw h3{font-size:20px;font-weight:600;line-height:1.45;text-wrap:balance}.nw article{padding:20px 0 22px}
+.nw article .mt,.nw article>div>a{font-size:15px}.nw article div p{font-size:16px;line-height:1.7;margin:6px 0 8px;color:#3A3D39}
+.nh{display:flex;gap:12px;margin-bottom:16px}.nh .btn{margin:0;padding:0 14px;line-height:38px;font-size:15px;min-height:0;white-space:nowrap}
+main #members{padding-bottom:10px}.hn{padding-top:26px}
+}
+/* 消息類別底色與截止時間 */
+.nw article .mt .kd{display:inline-block;width:fit-content;padding:0 10px;font-size:15px;line-height:28px;color:#1B1C1A;background:#E9EAE7;margin:4px 0 0}
+.nw article .mt .k-g{background:#DDEBE1}.nw article .mt .k-t{background:#F6E6C6}.nw article .mt .k-x{background:#DCE6F3}
+.due{color:#B02E26;font-weight:500}.nw .off .due{color:inherit;font-weight:400}
+@media (max-width:640px){.nw article .mt .kd{font-size:14px;line-height:25px;margin:0;vertical-align:1px}}
