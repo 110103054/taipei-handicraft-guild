@@ -1,0 +1,20 @@
+name: Check outside links
+
+on:
+  schedule:
+    - cron: '41 20 * * 0'   # 台灣時間每週一 4:41
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Get the files
+        run: |
+          git init -q . && git fetch -q --depth 1 "https://github.com/$GITHUB_REPOSITORY" "$GITHUB_SHA" && git checkout -q FETCH_HEAD
+      - name: Check
+        run: python3 .github/scripts/site.py links
