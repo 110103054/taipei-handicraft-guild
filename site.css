@@ -7,7 +7,7 @@ body{margin:0}*{box-sizing:border-box}
 .hd{display:flex;justify-content:space-between;align-items:center;height:104px}.hd a{text-decoration:none}.hd nav{display:flex;gap:44px;font-size:17px}
 .hd .b{font-family:'Noto Serif TC',serif;font-weight:400;font-size:20px;letter-spacing:.06em}
 .hero{position:relative}.map{display:block;width:100%;height:auto;overflow:visible}
-.lift{clip-path:inset(100% 0 0 0);transition:clip-path 1.1s cubic-bezier(.2,.7,.2,1)}.lift.on{clip-path:inset(0 0 0 0)}
+
 .ti{position:absolute;left:0;bottom:6px}.ti h1{font-size:58px;line-height:1.38}
 .bt{font:inherit;font-size:18px;background:#1B1C1A;color:#fff;border:0;padding:0 34px;height:58px;cursor:pointer}.bt:hover{background:#B02E26}
 .fv{display:grid;grid-template-columns:repeat(5,1fr);margin:44px 0 0;padding:0 7.4% 0 7.2%}.fv button{font:inherit;font-family:'Noto Serif TC',serif;font-weight:400;font-size:24px;background:none;border:0;padding:6px 0;min-height:48px;color:#1B1C1A;cursor:pointer;text-align:center}.fv button:hover{color:#B02E26}

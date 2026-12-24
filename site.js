@@ -18,27 +18,50 @@ const t = () => T[en() ? 'en' : 'zh'];
 const store = { get(k) { try { return JSON.parse(sessionStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { v === null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, JSON.stringify(v)); } catch {} } };
 let frame = 0, wait = 0, page = root.dataset.page, stop = [];
 
-// 開船
+// 開船：捲到地圖時自動開一次，產品圖由下往上逐塊打開。逐格設定 SVG 裁切，不靠 CSS 轉場，iPhone Safari 也適用。
 function boat() {
   const b = $('#boat'); if (!b) return () => {};
-  const { WAY, TH } = JSON.parse($('#way').textContent), btn = $('.pb'), lifts = $$('.lift'), bob = $('g', b);
-  let p = 0;
+  const { WAY, TH } = JSON.parse($('#way').textContent), btn = $('.pb'), lifts = $$('.lift'), bob = $('g', b), NS = 'http://www.w3.org/2000/svg';
+  const LONG = 1300, at = lifts.map(() => null), svg = $('.map');
+  const doors = lifts.map((l, n) => {
+    const box = l.parentNode.previousElementSibling.getBBox(), c = document.createElementNS(NS, 'clipPath'), r = document.createElementNS(NS, 'rect');
+    c.id = 'lift' + n; r.setAttribute('x', box.x - 4); r.setAttribute('width', box.width + 8); c.append(r); $('defs', svg).append(c); l.setAttribute('clip-path', `url(#lift${n})`);
+    return { box, r };
+  });
+  let p = 0, fade = false;
+  const door = (n, k) => {
+    const { box, r } = doors[n], h = (box.height + 8) * (fade ? 1 : k);
+    r.setAttribute('y', (box.y + 4 + box.height - h).toFixed(1)); r.setAttribute('height', h.toFixed(1)); lifts[n].setAttribute('opacity', Math.min(1, fade ? k : k * 1.5).toFixed(2));
+  };
+  // 回傳是否還有產品圖沒開完
+  const open = (now) => at.map((t0, n) => { const k = t0 === null ? 0 : Math.max(0, Math.min(1, (now - t0) / LONG)); door(n, 1 - (1 - k) ** 3); return k < 1; }).some(Boolean);
   const draw = () => {
     const e = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2, i = e * (WAY.length - 1), a = Math.floor(i), c = Math.min(a + 1, WAY.length - 1), k = i - a;
     const x = WAY[a][0] + (WAY[c][0] - WAY[a][0]) * k, y = WAY[a][1] + (WAY[c][1] - WAY[a][1]) * k;
     b.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
-    lifts.forEach((l, n) => l.classList.toggle('on', p > 0 && (x < TH[n] || p === 1)));
     btn.className = 'pb' + (p === 0 ? '' : p < 1 ? ' go' : ' re'); btn.title = t().sail[p === 0 ? 0 : p < 1 ? 1 : 2]; btn.setAttribute('aria-label', btn.title);
     bob.classList.toggle('bob', p < 1);
+    return x;
   };
-  const end = () => { cancelAnimationFrame(frame); clearTimeout(wait); p = 1; draw(); };
+  const shut = () => { p = 0; at.fill(null); draw(); open(0); };
+  const end = () => { cancelAnimationFrame(frame); clearTimeout(wait); p = 1; at.fill(-LONG); draw(); open(0); };
   const sail = () => {
-    if (calm.matches) return end();
-    let t0 = null; const step = (now) => { t0 ??= now; p = Math.max(.0001, Math.min(1, (now - t0) / 4600)); draw(); if (p < 1) frame = requestAnimationFrame(step); };
+    let t0 = null; fade = calm.matches;
+    const step = (now) => {
+      t0 ??= now;
+      if (fade) { if (p !== 1) { p = 1; draw(); at.forEach((_, n) => { at[n] = now + n * 220; }); } }
+      else if (p < 1) { p = Math.max(.0001, Math.min(1, (now - t0) / 4600)); const x = draw(); at.forEach((v, n) => { if (v === null && (x < TH[n] || p === 1)) at[n] = now; }); }
+      if (open(now) || p < 1) frame = requestAnimationFrame(step);
+    };
     frame = requestAnimationFrame(step);
   };
-  $$('[data-act]').forEach((el) => el.addEventListener('click', () => { if (p === 0) { clearTimeout(wait); sail(); } else if (p === 1) { p = 0; draw(); wait = setTimeout(sail, 900); } }));
-  draw(); return end;
+  $$('[data-act]').forEach((el) => el.addEventListener('click', () => { if (p === 0) { clearTimeout(wait); sail(); } else if (p === 1) { cancelAnimationFrame(frame); shut(); wait = setTimeout(sail, 700); } }));
+  shut();
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); if (p === 0) wait = setTimeout(() => { if (p === 0) sail(); }, 700); } }, { threshold: .4 });
+    io.observe(svg); stop.push(() => io.disconnect());
+  }
+  return end;
 }
 
 // 會員名錄
