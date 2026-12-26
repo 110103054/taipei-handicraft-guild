@@ -3,6 +3,7 @@
 python3 .github/scripts/site.py check    上傳前檢查網頁，有可疑內容就停止
 python3 .github/scripts/site.py upload   上傳到 FTP 主機（只用加密連線，不刪除檔案）
 python3 .github/scripts/site.py verify   比對主機和這裡的檔案，並找出多出來的檔案
+python3 .github/scripts/site.py pages    比對正式網址（GitHub Pages）和這裡的檔案
 python3 .github/scripts/site.py links    檢查外部連結有沒有失效或被轉走
 """
 import concurrent.futures as cf, html, os, re, subprocess, sys, tempfile, time
@@ -13,8 +14,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 HOSTS = {l.split('#')[0].strip() for l in open(HERE + '/allowed_hosts.txt', encoding='utf8')} - {''}
 HTACCESS = HERE + '/host.htaccess'
-SITE = os.environ.get('SITE_URL') or re.search(
-    r'rel="canonical" href="([^"]+)"', open(ROOT + '/index.html', encoding='utf8').read())[1]
+OWN = re.search(r'rel="canonical" href="([^"]+)"', open(ROOT + '/index.html', encoding='utf8').read())[1]  # 正式網址
+SITE = os.environ.get('SITE_URL') or 'https://www.starry-co.com/taga.org.starry-co.com/taga.org/'  # FTP 主機上的那一份
 KINDS = {'html', 'css', 'js', 'xml', 'jpg', 'jpeg', 'png', 'webp', 'svg', 'pdf', 'docx'}
 SCRIPTY = re.compile(r'\.(ph(p\d?|tml|ar|t|ps)|cgi|pl|py|sh|aspx?|jsp|exe|js|html?)$', re.I)
 problems = []
@@ -30,7 +31,7 @@ def files():
     for root, dirs, names in os.walk(ROOT):
         dirs[:] = [d for d in dirs if not d.startswith('.')]
         out += [os.path.relpath(os.path.join(root, n), ROOT) for n in names
-                if not n.startswith('.') and n != 'README.md']
+                if not n.startswith('.') and n not in ('README.md', 'CNAME')]
     # 圖片和樣式先傳，網頁最後傳
     return sorted(out, key=lambda f: (f.endswith('.html'), '/' not in f, f))
 
@@ -61,7 +62,7 @@ class Page(HTMLParser):
         if not u.scheme and not u.netloc: return
         if u.scheme == 'tel' and tag == 'a': return
         if u.scheme not in ('https', 'http') or not u.hostname: return say(f'link not allowed: {v[:80]}')
-        own = v.startswith(SITE)
+        own = v.startswith(OWN)
         if u.username or (not own and u.hostname not in HOSTS and f'http://{u.hostname}' not in HOSTS):
             return say(f'host not on the list: {u.hostname}')
         if u.scheme == 'http' and f'http://{u.hostname}' not in HOSTS: say(f'not https: {v[:80]}')
@@ -140,7 +141,7 @@ def upload():
     else: print('security settings uploaded')
 
 
-def verify():
+def same_all():
     fs = files()
 
     def same(f):
@@ -152,7 +153,21 @@ def verify():
     with cf.ThreadPoolExecutor(6) as ex:
         for f, code in zip(fs, ex.map(same, fs)):
             if code: bad(f'Different on the live site ({code}): {f}')
-    changed = bool(problems)
+    return fs
+
+
+def pages():
+    global SITE
+    SITE = OWN; host = urlsplit(OWN).hostname
+    r = subprocess.run(['getent', 'ahosts', host], capture_output=True, text=True).stdout
+    print(host, '->', sorted({l.split()[0] for l in r.splitlines()}) or 'no DNS record')
+    subprocess.run(['curl', '-q', '-sSI', '--max-time', '20', 'http://' + host + '/'])
+    fs = same_all()
+    if not problems: print(len(fs), 'files match on', OWN)
+
+
+def verify():
+    fs = same_all(); changed = bool(problems)
     if ftp(f'url = {q(base + ".htaccess")}\n')[1] != open(HTACCESS, 'rb').read(): bad('.htaccess is different'); changed = True
     want = set(fs) | {'README.md', '.htaccess', '.ftpquota', 'error_log'} | {os.path.dirname(f) for f in fs}
     todo = ['']
@@ -191,5 +206,5 @@ if __name__ == '__main__':
     what = sys.argv[1]
     if what == 'guard':  # 每日比對：被改過就還原，並讓這次執行顯示失敗，提醒有人動過
         if verify(): upload(); print('The changed files were put back.')
-    else: {'check': check, 'upload': upload, 'verify': verify, 'links': links}[what]()
+    else: {'check': check, 'upload': upload, 'verify': verify, 'pages': pages, 'links': links}[what]()
     sys.exit(bool(problems))
